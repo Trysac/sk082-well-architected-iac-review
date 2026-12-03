@@ -3,34 +3,28 @@
 ## Running
 
 ```sh
-dotnet test Library.sln                # xUnit and FsCheck tests
-dotnet run --project scripts/Check --  # every gate, as CI and the factory run it
+dotnet test tests/Library.Tests.csproj
 ```
+
+The test project references `src/Library.csproj`. The lite script tests need `sh` on the path; they return early without failing when it is unavailable.
 
 ## Policy
 
-- Line coverage of the library (measured by coverlet) must stay at or above 80 %; the gate fails
-  below it.
-- Tests exercise the public API. They assert every observable effect: returned values, thrown
-  exceptions (`Assert.Throws`) and their messages.
-- Property tests (FsCheck `[Property]`) state invariants such as idempotence or round trips.
-- Each bug fix starts with a failing test that reproduces it.
-- Tests are deterministic: no network, no wall clock, no dependence on test order.
+- Tests exercise the public API: returned values, exit codes and messages written to the error writer, and `ArgumentNullException` for null arguments.
+- Every rule R01 to R07 has a positive and a negative fixture, each for Terraform and Bicep, checked by `CliTests`.
+- Tests are deterministic: they use no network and no wall clock.
+- Fixtures are inert samples and are never executed.
 
-## Tiers
+## Test files
 
-- Local tier (every gate run, coverage measured here): unit and property tests, plus conformance
-  on small fixtures kept in the repository.
-- CI tier: conformance that needs an external tool or a download. Mark the test class or method
-  with `[Trait("Category", "conformance")]`; the tests gate filters the trait out
-  (`Category!=conformance`) unless `scripts/Check` runs with `FABRICA_CI=1`, while the lint gate
-  always compiles it. The CI `conformance` job sets `FABRICA_CI=1` and runs the full suite. Tools
-  are installed by the optional `ci/conformance-setup.sh` (bash, CI only; verify every download
-  against a pinned SHA-256), and tests return early with a clear message when their tool is
-  missing.
+- `tests/CliTests.cs`: end-to-end tests through `Cli.Run`. Covers R01 to R07 positive and negative fixtures for `tf` and `bicep`; clean modules exit 0; the Markdown report groups findings by pillar and shows `No findings.` for clean pillars; output is byte-identical across two runs; usage errors exit 2 with a `waiac: ` line on stderr; `--help` exits 0; null arguments throw.
+- `tests/DocsTests.cs`: checks the `--format json` and `--format md` outputs on an empty workspace, the README sections `## Install`, `## Usage` and `## Exit codes` with at most 71 lines, and the presence of `docs/usage.md` and `docs/rules.md`. Checks return early when README.md is not found.
+- `tests/LiteScriptTests.cs`: runs `skill/well-architected-iac-review/scripts/scan.sh` with `sh`. Covers R03, R04 and R05 for Terraform and Bicep, clean modules exiting 0, usage errors exiting 2, and an inbound open rule being reported next to an outbound rule.
 
-## Layout
+## Fixtures
 
-Tests live in `tests/` in the namespace `Trysac.WellArchitectedIacReview.Tests`, one `*Tests.cs` class per
-area. Fixtures and golden files go in `tests/fixtures/` and are copied next to the test assembly
-(read them from `AppContext.BaseDirectory`).
+Fixtures are in `tests/fixtures/`: `R01` to `R07`, each with `tf-positive`, `tf-negative`, `bicep-positive` and `bicep-negative`, and `clean/tf` and `clean/bicep`. Each file is stored with a `.txt` suffix (`main.tf.txt`, `main.bicep.txt`) and is copied to a temporary directory under its real name before a scan.
+
+## Gaps
+
+No CI workflow is included in this snapshot. No coverage threshold is enforced by a file in this snapshot. The awk and sh scripts are covered only for R03 to R05. The pro pack is not read by any test.

@@ -1,0 +1,7 @@
+# inert sample, never executed
+resource "aws_instance" "app" {
+  instance_type = "m5.4xlarge"
+  tags = {
+    Environment = "dev"
+  }
+}

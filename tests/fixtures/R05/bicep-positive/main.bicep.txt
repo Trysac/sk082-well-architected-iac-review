@@ -1,0 +1,10 @@
+// inert sample, never executed
+resource logs 'Microsoft.Storage/storageAccounts@2023-01-01' = {
+  name: 'logs'
+  location: 'westeurope'
+  properties: {
+    encryption: {
+      keySource: 'Microsoft.Storage'
+    }
+  }
+}

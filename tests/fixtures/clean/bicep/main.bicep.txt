@@ -1,0 +1,30 @@
+// inert sample, never executed
+resource db 'Microsoft.DBforPostgreSQL/flexibleServers@2023-06-01-preview' = {
+  name: 'orders'
+  location: 'westeurope'
+  tags: {
+    environment: 'prod'
+  }
+  properties: {
+    version: '16'
+    highAvailability: {
+      mode: 'ZoneRedundant'
+    }
+    backup: {
+      backupRetentionDays: 7
+    }
+    network: {
+      publicNetworkAccess: 'Disabled'
+    }
+  }
+}
+
+resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+  name: 'orders-cpu'
+  location: 'global'
+  properties: {
+    scopes: [
+      db.id
+    ]
+  }
+}

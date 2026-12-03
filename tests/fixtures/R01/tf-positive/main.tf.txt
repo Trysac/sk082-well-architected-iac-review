@@ -1,0 +1,6 @@
+# inert sample, never executed
+resource "aws_db_instance" "main" {
+  identifier = "orders"
+  engine     = "postgres"
+  multi_az   = false
+}

@@ -4,22 +4,18 @@
 
 | Tool | Why |
 |---|---|
-| .NET 10 (LTS) + C# 14 | `net10.0`, nullable reference types; the SDK version is pinned in `global.json`. |
-| dotnet CLI + MSBuild | The standard build; shared settings in `Directory.Build.props`, one solution `Library.sln`. |
-| dotnet format | Whitespace, code style (`.editorconfig`) and analyzer fixes; no options to argue about. |
-| .NET analyzers (`latest-recommended`) | Quality, reliability and security rules plus code style in the build, warnings as errors. |
-| xUnit + FsCheck | Example-based and property-based tests. |
-| coverlet | Line coverage of the library; the gate reads its Cobertura report. |
-| NuGet lock files | `packages.lock.json` per project, restored in locked mode: reproducible builds. |
-| Semgrep CE + OSV-Scanner | The factory's own rules; OSV advisories over the lock files. |
-| gitleaks | Secret scanning locally and in CI. |
-| GitHub Actions + Dependabot | Thin CI wrapper over the local gates; weekly dependency updates. |
+| .NET 10 (`net10.0`), C# | Target framework of `src/Library.csproj` and `tests/Library.Tests.csproj`. Only the base class library is used by the library. |
+| MSBuild / dotnet CLI | Builds `src/Library.csproj`; the test project references it. |
+| NuGet lock files | `src/packages.lock.json` and `tests/packages.lock.json` pin the restored packages. |
+| xUnit 2.9.3 | Test framework for `tests/*Tests.cs`. |
+| Microsoft.NET.Test.Sdk, xunit.runner.visualstudio | Test host and runner for xUnit. |
+| FsCheck.Xunit | Referenced by the test project; no property test is in the reviewed test files. |
+| coverlet.collector | Coverage collector referenced by the test project. |
+| POSIX sh and awk | `skill/well-architected-iac-review/scripts/` lite scripts, run without the library. |
 
 ## Discarded
 
 | Tool | Why not |
 |---|---|
-| `AnalysisMode` All | Hundreds of style-only rules that fight generated code; `latest-recommended` keeps the rules that find bugs. |
-| StyleCop.Analyzers | `dotnet format` and `.editorconfig` cover layout without another package. |
-| Central package management | One library and one test project; each project lists its own packages. |
-| Shell scripts for gates | Not portable to Windows; the gates are a C# program in `scripts/Check/`. |
+| Full HCL or Bicep grammar parser | Not used: resources are found by regular expressions and brace matching, so no external parser or provider schema is loaded. |
+| Runtime evaluation of templates | Not used: the reviewed code is never executed, and the rules are static text heuristics. |

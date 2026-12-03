@@ -2,30 +2,28 @@
 
 ## Purpose
 
-`Trysac.WellArchitectedIacReview` is a small, dependency-free .NET library: Review Terraform and Bicep files against reliability, security and cost pillars: single points of failure, missing backups, public exposure, unencrypted storage, oversized resources. Offline
+`Trysac.WellArchitectedIacReview` is a .NET library with a command line entry point. It reviews Terraform and Bicep files against reliability, security and cost pillars: single points of failure, missing backups, public exposure, unencrypted storage, oversized resources. It is offline. The library has no NuGet dependencies; the package targets net10.0.
 
 ## Shape
 
 ```text
-caller code --> namespace Trysac.WellArchitectedIacReview (src/)
+caller code --> Cli.Run / Scanner.Scan / Scanner.ScanSources
                     |
-                    +-- static classes with pure functions; no I/O, no global mutable state
-                    +-- internal helpers (optional)
+                    +-- Scanner: enumerates and reads .tf and .bicep files
+                    +-- IacParser: finds resource blocks by regular expression and brace matching
+                    +-- Rules: evaluates SK082-R01 to R07 over all resources
+                    +-- Report: renders JSON or Markdown
 ```
 
-- **Public API**: every `public` type and member of the assembly. `internal` types may change
-  without a major version.
-- **Errors**: invalid input throws an `ArgumentException` subclass of the library (such as
-  `BlankInputException`) documented with `<exception>`; null arguments throw
-  `ArgumentNullException`. The library never writes to the console or exits.
-- **Side effects**: none. If a feature needs I/O, accept a `Stream`, a `TextReader` or a small
-  interface instead of opening resources, and record the choice in an ADR.
+- **Public API**: every `public` type and member of the assembly, including `Cli`, `Scanner`, `IacParser`, `Rules`, `Report`, `Text`, the records in `Models.cs` and `WaiacException`. `internal` types may change without a major version.
+- **Parsing**: `IacParser` strips comments, then finds `resource` headers with compiled regular expressions and matches braces. It does not run a full HCL or Bicep grammar and does not resolve variables or modules.
+- **Errors**: `WaiacException` carries a stable `Code`. `Cli.Run` writes errors to the error writer and returns exit code 2. Null arguments throw `ArgumentNullException`. `Text.Normalize` throws `BlankInputException`.
+- **Side effects**: `Scanner.Scan` reads files from the given directory. `Cli.Run` writes only to the writers it receives. Nothing is executed and no network is used.
 
 ## Quality contract
 
-`scripts/Check/` is the single definition of the gates; `fabrica.json` tells the factory and CI how
-to run it. See [TESTING.md](TESTING.md).
+The quality checks are the xUnit tests in `tests/`. See [TESTING.md](TESTING.md). This snapshot does not include a gate script or CI configuration.
 
 ## Decisions
 
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+No architecture decision records are included in this snapshot.

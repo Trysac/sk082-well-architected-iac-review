@@ -1,0 +1,14 @@
+# inert sample, never executed
+resource "aws_instance" "app" {
+  instance_type = "t3.micro"
+  tags = {
+    Environment = "prod"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "cpu" {
+  alarm_name = "app-cpu"
+  dimensions = {
+    InstanceId = aws_instance.app.id
+  }
+}

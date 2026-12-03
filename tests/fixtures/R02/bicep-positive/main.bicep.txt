@@ -1,0 +1,8 @@
+// inert sample, never executed
+resource db 'Microsoft.DBforPostgreSQL/flexibleServers@2023-06-01-preview' = {
+  name: 'orders'
+  location: 'westeurope'
+  properties: {
+    version: '16'
+  }
+}

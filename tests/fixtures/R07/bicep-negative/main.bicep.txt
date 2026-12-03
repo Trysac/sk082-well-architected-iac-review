@@ -1,0 +1,18 @@
+// inert sample, never executed
+resource vm 'Microsoft.Compute/virtualMachines@2023-03-01' = {
+  name: 'app'
+  location: 'westeurope'
+  tags: {
+    environment: 'prod'
+  }
+}
+
+resource alert 'Microsoft.Insights/metricAlerts@2018-03-01' = {
+  name: 'app-cpu'
+  location: 'global'
+  properties: {
+    scopes: [
+      vm.id
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+# inert sample, never executed
+resource "aws_db_instance" "main" {
+  identifier              = "orders"
+  multi_az                = true
+  backup_retention_period = 7
+}

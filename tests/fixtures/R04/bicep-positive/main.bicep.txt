@@ -1,0 +1,15 @@
+// inert sample, never executed
+resource nsg 'Microsoft.Network/networkSecurityGroups@2023-04-01' = {
+  name: 'web'
+  properties: {
+    securityRules: [
+      {
+        name: 'in'
+        properties: {
+          direction: 'Inbound'
+          sourceAddressPrefix: '*'
+        }
+      }
+    ]
+  }
+}

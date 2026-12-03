@@ -1,0 +1,5 @@
+# inert sample, never executed
+resource "aws_instance" "app" {
+  ami           = "ami-00000000"
+  instance_type = "t3.micro"
+}

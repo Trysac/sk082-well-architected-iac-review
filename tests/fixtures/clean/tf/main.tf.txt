@@ -1,0 +1,19 @@
+# inert sample, never executed
+resource "aws_db_instance" "main" {
+  identifier              = "orders"
+  instance_class          = "db.t3.medium"
+  multi_az                = true
+  storage_encrypted       = true
+  backup_retention_period = 7
+  publicly_accessible     = false
+  tags = {
+    Environment = "prod"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "cpu" {
+  alarm_name = "orders-cpu"
+  dimensions = {
+    DBInstanceIdentifier = aws_db_instance.main.id
+  }
+}
