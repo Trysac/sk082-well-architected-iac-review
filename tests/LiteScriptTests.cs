@@ -116,6 +116,6 @@ public class LiteScriptTests
         }
 
         Assert.Equal(1, run.Value.Code);
-        Assert.Contains("main.tf:7: SK082-R04", run.Value.Out, StringComparison.Ordinal);
+        Assert.Contains("main.tf:8: SK082-R04", run.Value.Out, StringComparison.Ordinal);
     }
 }
