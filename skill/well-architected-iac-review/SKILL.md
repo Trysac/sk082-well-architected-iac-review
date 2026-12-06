@@ -1,6 +1,8 @@
 ---
 name: well-architected-iac-review
 description: "Review Terraform and Bicep files against reliability, security and cost pillars: single points of failure, missing backups, public exposure, unencrypted storage, oversized resources. Offline. Use when reviewing Terraform or Bicep architecture before production."
+metadata:
+  version: "1.0.0"
 ---
 
 # Well-Architected IaC review (lite)
@@ -12,6 +14,14 @@ Reviews infrastructure code you own. Nothing is executed and nothing leaves the 
 - "review my Terraform/Bicep architecture", "well-architected"
 - before moving a stack to production
 - reviewing infrastructure modules
+
+## When NOT to use
+
+- A specific plan with deletes and replacements: use terraform-plan-review.
+- Secrets in the IaC: use iac-secrets-review.
+- Cost of a pending change: use iac-cost-impact-review.
+- Kubernetes manifests or Helm charts: use k8s-manifest-review or helm-chart-review.
+- A formal provider Well-Architected review: this is an offline file check against three pillars, not the provider tool.
 
 ## Agent flow
 
